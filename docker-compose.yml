@@ -1,0 +1,48 @@
+# Full stack: Postgres + pgvector, Redis, API, ingestion worker and the web app.
+#   docker compose up --build      → http://localhost:8080
+# Set GEMINI_API_KEY (and LLM_PROVIDER=gemini) in a .env file next to this one for real answers.
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: documind
+      POSTGRES_PASSWORD: documind
+      POSTGRES_DB: documind
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U documind']
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+
+  api: &api
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    environment: &env
+      NODE_ENV: production
+      DATABASE_URL: postgres://documind:documind@db:5432/documind
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-change-me-to-a-long-random-secret-of-32-chars}
+      LLM_PROVIDER: ${LLM_PROVIDER:-fake}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+
+  worker:
+    <<: *api
+    command: ['node', 'dist/worker.js']
+    healthcheck: { disable: true }
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args: { VITE_GOOGLE_CLIENT_ID: '${GOOGLE_CLIENT_ID:-}' }
+    ports: ['8080:80']
+    depends_on: [api]
+
+volumes:
+  pgdata:
