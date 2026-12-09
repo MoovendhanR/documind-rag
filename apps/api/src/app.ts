@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import path from 'node:path';
 import cookieParser from 'cookie-parser';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import rateLimit from 'express-rate-limit';
@@ -42,7 +43,19 @@ export function createApp(deps: AppDeps) {
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
 
-  app.use(helmet());
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          // Google Identity Services loads its button script and iframe from accounts.google.com.
+          'script-src': ["'self'", 'https://accounts.google.com/gsi/client'],
+          'frame-src': ["'self'", 'https://accounts.google.com/gsi/'],
+          'connect-src': ["'self'", 'https://accounts.google.com/gsi/'],
+          'style-src': ["'self'", "'unsafe-inline'", 'https://accounts.google.com/gsi/style'],
+        },
+      },
+    }),
+  );
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
 
@@ -84,6 +97,16 @@ export function createApp(deps: AppDeps) {
   api.use('/members', memberRoutes(deps));
   api.use('/audit', auditRoutes(deps));
   app.use('/api', api);
+
+  if (config.webDistDir) {
+    const dir = path.resolve(config.webDistDir);
+    app.use('/assets', express.static(path.join(dir, 'assets'), { immutable: true, maxAge: '1y' }));
+    app.use(express.static(dir, { index: false }));
+    // Client-side routes (/documents, /review, ...) all load the single-page app.
+    app.get(/^\/(?!api\/|auth\/|assets\/).*/, (_req, res) => {
+      res.sendFile(path.join(dir, 'index.html'));
+    });
+  }
 
   app.use((_req, res) => {
     res.status(404).json({ error: { code: 'not_found', message: 'Not found' } });

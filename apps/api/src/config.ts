@@ -27,6 +27,8 @@ const envSchema = z.object({
   REDACT_DOCUMENT_PII: bool.default('true'),
   GOOGLE_CLIENT_ID: z.string().optional(),
   MAX_UPLOAD_MB: z.coerce.number().positive().default(10),
+  // Folder with the built web app. When set, the API also serves the UI, so one service hosts everything.
+  WEB_DIST_DIR: z.string().optional(),
 });
 
 export type Config = ReturnType<typeof loadConfig>;
@@ -61,5 +63,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
     redactDocumentPii: e.REDACT_DOCUMENT_PII,
     googleClientId: e.GOOGLE_CLIENT_ID || undefined,
     maxUploadBytes: Math.round(e.MAX_UPLOAD_MB * 1024 * 1024),
+    webDistDir: e.WEB_DIST_DIR || undefined,
   };
 }
