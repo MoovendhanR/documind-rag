@@ -1,0 +1,22 @@
+{
+  "name": "documind-rag",
+  "private": true,
+  "description": "Multi-tenant document Q&A with RAG: PostgreSQL + pgvector, streaming cited answers, RBAC and human review.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace apps/api & npm run dev --workspace apps/web",
+    "dev:api": "npm run dev --workspace apps/api",
+    "dev:web": "npm run dev --workspace apps/web",
+    "worker": "npm run worker --workspace apps/api",
+    "migrate": "npm run migrate --workspace apps/api",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}
