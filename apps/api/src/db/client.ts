@@ -52,6 +52,7 @@ export function createPgDb(connectionString: string): Db {
 export async function createPgliteDb(dataDir?: string): Promise<Db> {
   const { PGlite } = await import('@electric-sql/pglite');
   const { vector } = await import('@electric-sql/pglite/vector');
+  if (dataDir) (await import('node:fs')).mkdirSync(dataDir, { recursive: true });
   const db = await PGlite.create({ dataDir, extensions: { vector } });
   const wrap = (q: {
     query: (t: string, p?: unknown[]) => Promise<{ rows: unknown[] }>;
