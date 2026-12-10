@@ -24,7 +24,7 @@ export function chunkPages(pages: PageText[], { maxChars = 1000, overlapChars = 
   for (const { page, text } of pages) {
     const pieces = text
       .split(/\n\s*\n/)
-      .map((p) => p.replace(/\s+/g, ' ').trim())
+      .map((p) => stripMarkdown(p).replace(/\s+/g, ' ').trim())
       .filter(Boolean)
       .flatMap((p) => splitLong(p, maxChars));
 
@@ -45,6 +45,22 @@ export function chunkPages(pages: PageText[], { maxChars = 1000, overlapChars = 
     }
   }
   return chunks;
+}
+
+/**
+ * Removes Markdown syntax so chunks, citations and answers read as plain text.
+ * A heading becomes "Heading:" so it still labels the paragraph that follows it.
+ */
+export function stripMarkdown(paragraph: string): string {
+  const heading = /^\s*#{1,6}\s+(.+?)\s*#*\s*$/.exec(paragraph);
+  if (heading && !paragraph.trim().includes('\n')) return `${heading[1]}:`;
+  return paragraph
+    .replace(/^\s*#{1,6}\s+(.+?)\s*#*\s*$/gm, '$1:') // headings inside a paragraph
+    .replace(/^\s*(?:[-*+]|\d+[.)])\s+/gm, '') // list bullets and numbers
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1') // links and images keep their text
+    .replace(/(\*\*|__)(.+?)\1/g, '$2') // bold
+    .replace(/(^|\W)[*_](\S(?:.*?\S)?)[*_](?=\W|$)/g, '$1$2') // italics
+    .replace(/`([^`]+)`/g, '$1'); // inline code
 }
 
 /** Breaks an over-long paragraph on sentence ends, then hard-wraps anything still too long. */

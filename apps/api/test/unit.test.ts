@@ -2,7 +2,7 @@ import { can } from '@documind/shared';
 import { describe, expect, it } from 'vitest';
 import { redactPii } from '../src/lib/redact';
 import { fakeEmbedding } from '../src/llm/fake';
-import { chunkPages } from '../src/rag/chunker';
+import { chunkPages, stripMarkdown } from '../src/rag/chunker';
 import { NOT_FOUND_ANSWER, scoreAnswer } from '../src/rag/prompt';
 import type { RetrievedChunk } from '../src/rag/retrieve';
 
@@ -21,6 +21,17 @@ describe('chunkPages', () => {
     const firstWords = chunks[1]!.content.split(' ').slice(0, 3).join(' ');
     expect(chunks[0]!.content).toContain(firstWords);
     expect(chunks.map((c) => c.ordinal)).toEqual(chunks.map((_, i) => i));
+  });
+
+  it('removes Markdown syntax and keeps headings as labels', () => {
+    const md = '# Support Policy\n\n## Refunds\n\nRefunds take **7 days**. See the [refund form](https://x.test/form).\n\n- Gift cards: `no refund`\n- Software: _no refund_';
+    expect(chunkPages([{ page: 1, text: md }])[0]!.content).toBe(
+      'Support Policy: Refunds: Refunds take 7 days. See the refund form. Gift cards: no refund Software: no refund',
+    );
+  });
+
+  it('leaves plain text alone', () => {
+    expect(stripMarkdown('Use snake_case names and 2 * 3 = 6.')).toBe('Use snake_case names and 2 * 3 = 6.');
   });
 
   it('returns nothing for empty pages', () => {
