@@ -20,7 +20,7 @@ Answers the system isn't sure about go to a human review queue instead of being 
 - **Privacy.** Emails, phone numbers, PAN, Aadhaar and card numbers are masked before text is embedded or sent to the model.
 - **Append-only audit log.** Sign-ins, uploads, questions and reviews are recorded. A database trigger blocks edits and deletes.
 - **Background ingestion.** Uploads return at once (202). A BullMQ worker parses, chunks and embeds them, with retries and backoff.
-- **Swappable models.** Google Gemini, local Ollama, or an offline model for development and tests.
+- **Swappable models.** Azure OpenAI, Google Gemini, local Ollama, or an offline model for development and tests.
 - **Observability.** Structured JSON logs with request IDs (pino) and Prometheus metrics at `/metrics`.
 
 ## Architecture
@@ -32,7 +32,7 @@ flowchart LR
   Q --> W[Worker<br/>parse · chunk · embed]
   A <--> P[(Postgres<br/>pgvector + RLS)]
   W --> P
-  A -- embed + chat --> L[LLM<br/>Gemini / Ollama]
+  A -- embed + chat --> L[LLM<br/>Azure OpenAI / Gemini / Ollama]
   W -- embed --> L
 ```
 
@@ -51,7 +51,7 @@ flowchart LR
 | API | Node.js, Express 5, TypeScript, Zod, JWT, Multer, Helmet, rate limiting |
 | Data | PostgreSQL 17 + pgvector (HNSW), full-text search, Row-Level Security |
 | Jobs | BullMQ + Redis |
-| AI | Gemini (`gemini-2.5-flash`, `gemini-embedding-001`), Ollama, or offline |
+| AI | Azure OpenAI, Gemini (`gemini-2.5-flash`, `gemini-embedding-001`), Ollama, or offline |
 | Quality | Vitest + Supertest end-to-end tests on real Postgres (PGlite), GitHub Actions, Docker |
 
 ## Run it locally
@@ -73,7 +73,13 @@ LLM_PROVIDER=gemini
 GEMINI_API_KEY=your-key
 ```
 
-All settings are in [`apps/api/.env.example`](apps/api/.env.example).
+For Azure OpenAI, set `LLM_PROVIDER=azure-openai` and configure `AZURE_OPENAI_API_KEY`,
+`AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_DEPLOYMENT_NAME`, and
+`AZURE_OPENAI_EMBEDDING_DEPLOYMENT_NAME` in `apps/api/.env`. The embedding deployment must
+support 768-dimensional output (for example, `text-embedding-3-small`); the chat deployment
+alone is not sufficient for document search.
+
+Local API settings are in `apps/api/.env`. This file is git-ignored; do not commit secrets.
 
 ### Full stack with Docker
 
@@ -100,7 +106,7 @@ apps/api          Express API and ingestion worker
   src/db          Postgres / PGlite client, migrations, RLS
   src/ingest      Parsing, queue, indexing pipeline
   src/rag         Chunking, hybrid retrieval, prompts, confidence scoring
-  src/llm         Gemini, Ollama and offline providers
+  src/llm         Azure OpenAI, Gemini, Ollama and offline providers
   src/routes      Documents, chat (SSE), answers, members, audit
 apps/web          React app
 ```

@@ -1,6 +1,6 @@
 # Full stack: Postgres + pgvector, Redis, API, ingestion worker and the web app.
 #   docker compose up --build      → http://localhost:8080
-# Set GEMINI_API_KEY (and LLM_PROVIDER=gemini) in a .env file next to this one for real answers.
+# Set provider credentials in a .env file next to this one for real answers.
 services:
   db:
     image: pgvector/pgvector:pg17
@@ -26,6 +26,11 @@ services:
       JWT_SECRET: ${JWT_SECRET:-change-me-to-a-long-random-secret-of-32-chars}
       LLM_PROVIDER: ${LLM_PROVIDER:-fake}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      AZURE_OPENAI_API_KEY: ${AZURE_OPENAI_API_KEY:-}
+      AZURE_OPENAI_ENDPOINT: ${AZURE_OPENAI_ENDPOINT:-}
+      AZURE_OPENAI_DEPLOYMENT_NAME: ${AZURE_OPENAI_DEPLOYMENT_NAME:-}
+      AZURE_OPENAI_EMBEDDING_DEPLOYMENT_NAME: ${AZURE_OPENAI_EMBEDDING_DEPLOYMENT_NAME:-}
+      AZURE_OPENAI_VERSION: ${AZURE_OPENAI_VERSION:-2024-12-01-preview}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     depends_on:
       db: { condition: service_healthy }
