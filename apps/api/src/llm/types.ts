@@ -5,7 +5,7 @@ export interface ChatMessage {
   content: string;
 }
 
-/** Any model backend: Gemini, Ollama, or the offline fake used in tests and demos. */
+/** Any model backend: a hosted provider, Ollama, or the offline fake used in tests and demos. */
 export interface LlmProvider {
   readonly name: string;
   /** Returns one unit-length vector of EMBEDDING_DIMENSIONS numbers per input text. */

@@ -1,4 +1,5 @@
 import type { Config } from '../config';
+import { createAzureOpenAiProvider } from './azure-openai';
 import { createFakeProvider } from './fake';
 import { createGeminiProvider } from './gemini';
 import { createOllamaProvider } from './ollama';
@@ -13,6 +14,14 @@ export function createLlmProvider(config: Config['llm']): LlmProvider {
         apiKey: config.geminiApiKey!,
         chatModel: config.geminiChatModel,
         embedModel: config.geminiEmbedModel,
+      });
+    case 'azure-openai':
+      return createAzureOpenAiProvider({
+        apiKey: config.azureOpenaiApiKey!,
+        endpoint: config.azureOpenaiEndpoint!,
+        chatDeployment: config.azureOpenaiDeploymentName!,
+        embeddingDeployment: config.azureOpenaiEmbeddingDeploymentName!,
+        apiVersion: config.azureOpenaiVersion,
       });
     case 'ollama':
       return createOllamaProvider({
