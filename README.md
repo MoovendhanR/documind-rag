@@ -81,6 +81,9 @@ alone is not sufficient for document search.
 
 Local API settings are in `apps/api/.env`. This file is git-ignored; do not commit secrets.
 
+For the end-user workflow, see the [DocuMind User Manual](docs/USER_MANUAL.md) or
+[download the PDF](docs/USER_MANUAL.pdf).
+
 ### Full stack with Docker
 
 ```bash
