@@ -8,6 +8,14 @@ Answers the system isn't sure about go to a human review queue instead of being 
 
 ![CI](https://github.com/MoovendhanR/documind-rag/actions/workflows/ci.yml/badge.svg)
 
+## Live demo
+
+**Deployed application:** [https://documind-bruy.onrender.com](https://documind-bruy.onrender.com)
+
+[![DocuMind live application](docs/images/live-demo.png)](https://documind-bruy.onrender.com)
+
+The free Render service may sleep during inactivity, so the first request can take 30-60 seconds.
+
 ## Features
 
 - **Cited, streamed answers.** Tokens stream over Server-Sent Events. Every `[1]` in the answer links to the exact chunk and page.
@@ -45,14 +53,16 @@ flowchart LR
 
 ## Tech stack
 
-| Layer | Tools |
-|---|---|
-| Frontend | React 19, TypeScript, Vite, Tailwind CSS v4, TanStack Query and Table, React Router |
-| API | Node.js, Express 5, TypeScript, Zod, JWT, Multer, Helmet, rate limiting |
-| Data | PostgreSQL 17 + pgvector (HNSW), full-text search, Row-Level Security |
-| Jobs | BullMQ + Redis |
-| AI | Azure OpenAI, Gemini (`gemini-2.5-flash`, `gemini-embedding-001`), Ollama, or offline |
-| Quality | Vitest + Supertest end-to-end tests on real Postgres (PGlite), GitHub Actions, Docker |
+| Layer | Technologies | Purpose |
+|---|---|---|
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS v4, TanStack Query/Table, React Router | Responsive workspace UI, document management, streaming chat, roles, and review workflows |
+| API | Node.js 22, Express 5, TypeScript, Zod, JWT, Multer, Helmet, express-rate-limit | Typed REST/SSE API, validation, authentication, authorization, uploads, and security middleware |
+| Data | PostgreSQL 17, pgvector, HNSW, full-text search, Row-Level Security | Persistent tenant data, vector similarity, keyword search, and database-level tenant isolation |
+| Background jobs | BullMQ and Redis | Retryable asynchronous document ingestion and embedding |
+| AI | Azure OpenAI, Google Gemini, Ollama, or offline provider | Chat answers and 768-dimensional document embeddings |
+| Shared code | npm workspaces and `@documind/shared` | Shared roles, permissions, request schemas, and TypeScript types |
+| Testing | Vitest, Supertest, PGlite with pgvector | Fast end-to-end and unit tests against real PostgreSQL behavior |
+| DevOps | Docker, Docker Compose, GitHub Actions, Render, Neon | Containerized builds, CI, hosted database, and production deployment |
 
 ## Run it locally
 
@@ -116,10 +126,11 @@ apps/web          React app
 
 ## Deploying for free
 
-- **Database:** Neon or Supabase (both support pgvector). Set `DATABASE_URL`.
+- **Live deployment:** [https://documind-bruy.onrender.com](https://documind-bruy.onrender.com)
+- **Database:** Neon PostgreSQL with pgvector. Set `DATABASE_URL`.
 - **Redis:** Upstash. Set `REDIS_URL`, and run the worker (`node dist/worker.js`) as a second service.
-- **API:** Render or Railway using `apps/api/Dockerfile`.
-- **Web:** Vercel or Netlify, with `/api` and `/auth` rewritten to the API so cookies stay same-site.
+- **API and web:** Render using the root `Dockerfile`, which serves both the API and built React app.
+- **Alternative web hosting:** Vercel or Netlify, with `/api` and `/auth` rewritten to the API so cookies stay same-site.
 
 ## License
 
