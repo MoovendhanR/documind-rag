@@ -1,5 +1,5 @@
 import type { AnswerStatus, Citation } from '@documind/shared';
-import { ArrowUp, BookOpen, Check, Copy, Square } from 'lucide-react';
+import { AlertCircle, ArrowUp, BookOpen, Check, Copy, Square } from 'lucide-react';
 import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { streamAnswer } from '../lib/chat';
 import { copyText } from '../lib/clipboard';
@@ -38,19 +38,23 @@ function withCitations(text: string, onCite: (ref: number) => void): ReactNode[]
 
 function TurnView({ turn }: { turn: Turn }) {
   const [active, setActive] = useState<number | null>(null);
-  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied'>('idle');
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
   const cited = turn.citations.filter((c) => turn.answer.includes(`[${c.ref}]`));
   const shown = cited.length ? cited : turn.citations.slice(0, 3);
 
   useEffect(() => {
-    if (copyStatus !== 'copied') return;
+    if (copyStatus === 'idle') return;
     const timer = window.setTimeout(() => setCopyStatus('idle'), 2000);
     return () => window.clearTimeout(timer);
   }, [copyStatus]);
 
   async function copyAnswer() {
-    await copyText(turn.answer);
-    setCopyStatus('copied');
+    try {
+      await copyText(turn.answer);
+      setCopyStatus('copied');
+    } catch {
+      setCopyStatus('error');
+    }
   }
 
   return (
@@ -61,9 +65,19 @@ function TurnView({ turn }: { turn: Turn }) {
       <Card className="p-5">
         {!turn.streaming && turn.answer && !turn.error && (
           <div className="mb-3 flex justify-end">
-            <Button variant="ghost" onClick={() => void copyAnswer()} aria-label="Copy answer">
-              {copyStatus === 'copied' ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
-              {copyStatus === 'copied' ? 'Copied' : 'Copy answer'}
+            <Button
+              variant="ghost"
+              onClick={() => void copyAnswer()}
+              aria-label={copyStatus === 'copied' ? 'Answer copied' : copyStatus === 'error' ? 'Unable to copy answer' : 'Copy answer'}
+            >
+              {copyStatus === 'copied' ? (
+                <Check className="size-4" aria-hidden />
+              ) : copyStatus === 'error' ? (
+                <AlertCircle className="size-4" aria-hidden />
+              ) : (
+                <Copy className="size-4" aria-hidden />
+              )}
+              {copyStatus === 'copied' ? 'Copied' : copyStatus === 'error' ? 'Copy failed' : 'Copy answer'}
             </Button>
           </div>
         )}
