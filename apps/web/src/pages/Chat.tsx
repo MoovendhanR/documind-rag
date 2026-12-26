@@ -1,7 +1,8 @@
 import type { AnswerStatus, Citation } from '@documind/shared';
-import { ArrowUp, BookOpen, Square } from 'lucide-react';
+import { ArrowUp, BookOpen, Copy, Square } from 'lucide-react';
 import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { streamAnswer } from '../lib/chat';
+import { copyText } from '../lib/clipboard';
 import { Badge, Button, Card, cn } from '../components/ui';
 
 interface Turn {
@@ -46,6 +47,14 @@ function TurnView({ turn }: { turn: Turn }) {
         <p className="max-w-[85%] rounded-2xl rounded-br-sm bg-brand-600 px-4 py-2.5 text-sm text-white">{turn.question}</p>
       </div>
       <Card className="p-5">
+        {!turn.streaming && turn.answer && !turn.error && (
+          <div className="mb-3 flex justify-end">
+            <Button variant="ghost" onClick={() => void copyText(turn.answer)} aria-label="Copy answer">
+              <Copy className="size-4" aria-hidden />
+              Copy answer
+            </Button>
+          </div>
+        )}
         {turn.error ? (
           <p className="text-sm text-red-600">{turn.error}</p>
         ) : (
