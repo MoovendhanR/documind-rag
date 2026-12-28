@@ -147,7 +147,11 @@ export function ChatPage() {
     [],
   );
 
-  const update = (fn: (t: Turn) => Turn) => setTurns((all) => [...all.slice(0, -1), fn(all.at(-1)!)]);
+  const update = (fn: (t: Turn) => Turn) =>
+    setTurns((all) => {
+      const current = all.at(-1);
+      return current ? [...all.slice(0, -1), fn(current)] : all;
+    });
 
   async function ask(q: string) {
     const text = q.trim();
