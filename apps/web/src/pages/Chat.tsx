@@ -153,6 +153,13 @@ export function ChatPage() {
       return current ? [...all.slice(0, -1), fn(current)] : all;
     });
 
+  function clearChat() {
+    abort.current?.abort();
+    abort.current = null;
+    setTurns([]);
+    setQuestion('');
+  }
+
   async function ask(q: string) {
     const text = q.trim();
     if (text.length < 3 || busy) return;
