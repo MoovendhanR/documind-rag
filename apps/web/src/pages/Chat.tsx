@@ -154,6 +154,7 @@ export function ChatPage() {
     });
 
   function clearChat() {
+    if (!window.confirm('Clear this chat and stop any answer in progress?')) return;
     abort.current?.abort();
     abort.current = null;
     setTurns([]);
