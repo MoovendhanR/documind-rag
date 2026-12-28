@@ -1,5 +1,5 @@
 import type { AnswerStatus, Citation } from '@documind/shared';
-import { AlertCircle, ArrowUp, BookOpen, Check, Copy, Square } from 'lucide-react';
+import { AlertCircle, ArrowUp, BookOpen, Check, Copy, Square, Trash2 } from 'lucide-react';
 import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { streamAnswer } from '../lib/chat';
 import { copyText } from '../lib/clipboard';
@@ -192,6 +192,14 @@ export function ChatPage() {
   return (
     <div className="mx-auto flex h-full max-w-3xl flex-col">
       <div className="flex-1 space-y-8 pb-6">
+        {turns.length > 0 && (
+          <div className="flex justify-end">
+            <Button variant="ghost" onClick={clearChat} aria-label="Clear chat">
+              <Trash2 className="size-4" aria-hidden />
+              Clear chat
+            </Button>
+          </div>
+        )}
         {turns.length === 0 ? (
           <div className="pt-10 text-center">
             <h1 className="text-2xl font-semibold">Ask your documents</h1>
