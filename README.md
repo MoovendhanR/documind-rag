@@ -20,6 +20,7 @@ The free Render service may sleep during inactivity, so the first request can ta
 
 - **Cited, streamed answers.** Tokens stream over Server-Sent Events. Every `[1]` in the answer links to the exact chunk and page.
 - **Copy answers.** Copy a completed answer to the clipboard with one click, including clear success and failure feedback.
+- **Start fresh.** Clear the current chat and stop any answer in progress with a confirmation prompt.
 - **Hybrid search.** Vector similarity (pgvector, HNSW index) and Postgres full-text search, merged with Reciprocal Rank Fusion. Keyword search catches exact terms (IDs, product names) that embeddings miss.
 - **Says "I don't know".** The model may only use the retrieved sources. With no relevant source it replies "I couldn't find this in your documents." instead of guessing.
 - **Human in the loop.** Each answer gets a confidence score from source similarity and citations. Low-confidence or uncited answers go to a review queue where admins approve or reject them.
